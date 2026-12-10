@@ -259,6 +259,14 @@ belongs, or a broken link.
   `site/tools/build.sh` and publishes `site/public` to GitHub Pages. A pull
   request (also from a fork) runs the same build and checks but never
   publishes and gets no write permission.
+- The same workflow then builds the real site
+  (`site/tools/build.sh https://spokares.org/ --live`) and copies it to the
+  Verpex host with rsync, using the repository secrets `VERPEX_SSH_KEY`,
+  `VERPEX_KNOWN_HOSTS`, `VERPEX_HOST`, `VERPEX_USER` and `VERPEX_PATH`.
+  Anything on the server that is not in the build is deleted, except
+  `.htaccess` and `.well-known/`, which live only on the server. Until
+  spokares.org points at that host, the server's `.htaccess` sends a
+  "noindex" header; remove that block at go-live.
 - One command builds and checks everything, the same way CI does:
 
       site/tools/build.sh
