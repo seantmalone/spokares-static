@@ -1,10 +1,8 @@
 # Keeping the site current
 
-This repository builds a static version of the Spokane County ARES-ACS
-website. Today it is a **review preview**, published by GitHub Pages at
-<https://seantmalone.github.io/spokares-static/> and hidden from search
-engines. It is not yet the site at spokares.org. The items marked
-"(after the move)" below apply only once it moves to spokares.org.
+This repository builds the Spokane County ARES-ACS website,
+<https://spokares.org/>. Every commit to `main` is checked and, if it passes,
+published to the site within a few minutes.
 
 The site is built to be left alone. It only holds facts that change about
 once a year. This page covers every change you are likely to need.
@@ -246,27 +244,37 @@ belongs, or a broken link.
 - [ ] The W7GBU club licence is current (look it up by call sign in the
       FCC's license search); its trustee renews it.
 - [ ] At least two people have write access to this repository.
-- [ ] (after the move) `info@spokares.org` still forwards to someone who
-      reads it.
-- [ ] (after the move) The domain `spokares.org` is paid up and set to
-      renew by itself, and an uptime and certificate monitor (set up at the
-      move) alerts `info@spokares.org`.
+- [ ] `info@spokares.org` still forwards to someone who reads it (the
+      mailbox and its forwarding are in the hosting panel; see "Where things
+      live" below).
+- [ ] The domain `spokares.org` is paid up and set to renew by itself, and
+      an uptime and certificate monitor alerts `info@spokares.org`.
 
 ## For whoever looks after the machinery
 
 - The site is built by Hugo, pinned to version 0.164.0 in
-  `.github/workflows/pages.yml`. On every commit to `main` the workflow runs
-  `site/tools/build.sh` and publishes `site/public` to GitHub Pages. A pull
-  request (also from a fork) runs the same build and checks but never
-  publishes and gets no write permission.
-- The same workflow then builds the real site
-  (`site/tools/build.sh https://spokares.org/ --live`) and copies it to the
-  Verpex host with rsync, using the repository secrets `VERPEX_SSH_KEY`,
-  `VERPEX_KNOWN_HOSTS`, `VERPEX_HOST`, `VERPEX_USER` and `VERPEX_PATH`.
-  Anything on the server that is not in the build is deleted, except
-  `.htaccess` and `.well-known/`, which live only on the server. Until
-  spokares.org points at that host, the server's `.htaccess` sends a
-  "noindex" header; remove that block at go-live.
+  `.github/workflows/publish.yml`. On every commit to `main` the workflow
+  runs `site/tools/build.sh https://spokares.org/ --live`, checks that
+  `site/static/.htaccess` matches its tables, then builds again and copies
+  `site/public` to the Verpex host with rsync, using the repository secrets
+  `VERPEX_SSH_KEY`, `VERPEX_KNOWN_HOSTS`, `VERPEX_HOST`, `VERPEX_USER` and
+  `VERPEX_PATH`. Anything on the server that is not in the build is deleted,
+  except `.well-known/` (certificate checks), which lives only on the
+  server. A pull request (also from a fork) runs the same build and checks
+  but never publishes and gets no secrets.
+- `site/static/.htaccess` is generated: it sends each address of the old
+  Joomla site to the page that holds its content now (301), answers "gone"
+  (410) for old pages with no successor, and sets the response headers
+  (content security policy and others). Its two tables are
+  `site/tools/redirects/redirects.csv` (every old address, from the
+  research for the rebuild) and `site/tools/redirects/repoint.csv` (where
+  each old page's content lives now). After editing either, or after
+  renaming a section a `repoint.csv` row points to, run
+  `node site/tools/redirects/gen-htaccess.mjs` and commit the result; the
+  build refuses a `repoint.csv` target that does not exist on the site.
+  To test the live server against every row:
+  `node site/tools/redirects/gen-htaccess.mjs --list` prints each old
+  address with its expected answer.
 - One command builds and checks everything, the same way CI does:
 
       site/tools/build.sh
@@ -300,11 +308,28 @@ belongs, or a broken link.
   `BUILD_SKIP_SELF_TESTS=1`). Because it reads today's data, it can fail
   after a data change it did not foresee; then fix the test.
 - Preview or live: `params.preview` in `site/hugo.toml` is `true`, which
-  marks every page `noindex`. For the real spokares.org build, turn it off
-  with the environment: `site/tools/build.sh https://spokares.org/ --live`
+  marks every page `noindex` (for a local review copy). The real
+  spokares.org build turns it off with the environment:
+  `site/tools/build.sh https://spokares.org/ --live`; it also writes
+  `sitemap.xml` and `robots.txt` (`site/layouts/robots.txt`)
   (this sets `HUGO_PARAMS_PREVIEW=false` and checks with
   `check_site.py --live`, which requires that no page says `noindex`).
 - `python3 site/tools/check_links.py site/public` reports on every outside
   link (in CI with `--strict`; the step never blocks publishing).
 - The earlier WordPress build is in the separate `spokane_ares` repository,
   at tag `v0.3.2`.
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Domain registration | Amazon Registrar (paid to March 2028) |
+| DNS, HTTPS for visitors, www → spokares.org redirect | Cloudflare (zone `spokares.org`; SSL mode Full (strict), Always Use HTTPS on) |
+| Web hosting | Verpex (Enhance panel), website `spokares.org` |
+| E-mail `info@spokares.org` | the same Verpex account: one mailbox that also forwards to its keeper; server `mail.spokares.org` (IMAP 993, SMTP 587 or 465) |
+| E-mail authentication | DNS records in Cloudflare: SPF on `spokares.org`, DKIM at `hostingcp._domainkey`, DMARC at `_dmarc` (policy reject, reports to `info@spokares.org`) |
+
+If the hosting moves, the DKIM key changes: copy the new key from the
+hosting panel into the `hostingcp._domainkey` record (or the new selector's
+record), and update SPF to name the new mail relay, before sending mail.
+

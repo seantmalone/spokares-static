@@ -1,12 +1,10 @@
 # spokares-static
 
-A static version of spokares.org (Spokane County ARES-ACS): the same design
-as the WordPress build, limited to content that changes about once a year.
+The website of Spokane County ARES-ACS, <https://spokares.org/>: a static
+site limited to content that changes about once a year.
 
-- Every commit to `main` is published twice: a review preview on GitHub
-  Pages at <https://seantmalone.github.io/spokares-static/>, and the real
-  site on the Verpex host that will serve spokares.org once its DNS points
-  there.
+- Every commit to `main` that passes the checks is published to
+  <https://spokares.org/> (Verpex hosting, behind Cloudflare).
 - To change content: [MAINTAINING.md](MAINTAINING.md).
 - Design decisions: `docs/superpowers/specs/2026-11-14-stable-static-site-design.md`.
 

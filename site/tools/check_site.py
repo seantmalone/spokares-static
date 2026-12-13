@@ -11,6 +11,8 @@ Usage: check_site.py <public-dir> [--base /prefix] [--preview | --live]
 --facts    the facts file the site was built from (default: site/data/facts.yaml
            beside this script). The checker reads the contact address, the
            hosted files and their versions from it.
+--repoint  a redirect table (site/tools/redirects/repoint.csv): every
+           new_target in it must exist in the built site. build.sh passes it.
 --stage    only for building the site task by task: which of the named PAGES
            must exist yet (1 shell 2 facts 3 home 4 how 5 about 6 members
            7 resources, the default).
@@ -38,7 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_data  # noqa: E402  (same folder; standard library only)
 
 USAGE = ("usage: check_site.py <public-dir> [--base /prefix] [--preview | --live] "
-         "[--facts facts.yaml] [--stage 1-7]")
+         "[--facts facts.yaml] [--repoint repoint.csv] [--stage 1-7]")
 PAGES = {
     "index.html": 3,
     "how-it-works/index.html": 4,
@@ -298,10 +300,10 @@ class Page(HTMLParser):
 
 
 def parse_args(argv):
-    opts = {"root": None, "stage": 7, "base": "", "mode": "preview", "facts": None}
+    opts = {"root": None, "stage": 7, "base": "", "mode": "preview", "facts": None, "repoint": None}
     it = iter(argv)
     for a in it:
-        if a in ("--stage", "--base", "--facts"):
+        if a in ("--stage", "--base", "--facts", "--repoint"):
             v = next(it, None)
             if v is None:
                 sys.exit(f"check_site.py: {a} needs a value. {USAGE}")
@@ -313,6 +315,10 @@ def parse_args(argv):
                 if v and not v.startswith("/"):
                     sys.exit(f"check_site.py: --base must start with a slash, like /spokares-static. {USAGE}")
                 opts["base"] = v.rstrip("/")
+            elif a == "--repoint":
+                opts["repoint"] = Path(v)
+                if not opts["repoint"].is_file():
+                    sys.exit(f"check_site.py: {v} is not a file. {USAGE}")
             else:
                 opts["facts"] = Path(v)
         elif a in ("--preview", "--live"):
@@ -575,8 +581,9 @@ def main():
     for rel in REMOVED_PATHS:
         if (root / rel).exists():
             problems.append(f"removed path is present: {rel}")
-    for f in root.glob("sitemap*.xml"):
-        problems.append(f"sitemap must not ship: {f.name}")
+    if mode != "live":
+        for f in root.glob("sitemap*.xml"):
+            problems.append(f"sitemap must not ship in a preview build: {f.name}")
 
     def target_ok(path, frag):
         path = unquote(path)
@@ -814,8 +821,8 @@ def main():
             elif not (f.parent / unquote(u.path)).resolve().is_file():
                 problems.append(f"{rel}: missing asset {addr}")
 
-    repoint = Path(__file__).parent / "redirects" / "repoint.csv"
-    if stage >= 7 and repoint.is_file():
+    repoint = o["repoint"]
+    if stage >= 7 and repoint is not None:
         for row in csv.DictReader(repoint.open(encoding="utf-8")):
             u = urlparse(row["new_target"])
             if not target_ok(u.path, u.fragment):

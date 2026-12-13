@@ -1145,6 +1145,13 @@ class Modes(Case):
         self.assertPasses("--live")
         self.assertFails("missing <meta name=\"robots\"", "--preview")
 
+    def test_sitemap_allowed_only_live(self):
+        for f in self.site.root.rglob("*.html"):
+            f.write_text(f.read_text(encoding="utf-8").replace('<meta name="robots" content="noindex">', ""),
+                         encoding="utf-8")
+        self.site.write("sitemap.xml", "<urlset/>")
+        self.assertPasses("--live")
+
 
 class Arguments(Case):
     """m12: bad arguments and bad input give one line, never a traceback."""

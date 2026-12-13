@@ -44,6 +44,9 @@ def prepare(dest, site=SITE):
         for f in sorted((copy / part).rglob("*")):
             if f.is_file():
                 f.write_text(GARBAGE, encoding="utf-8")
+    # The redirect table names sections of the live pages, which the fixture
+    # pages do not have; build.sh checks it only when it is there.
+    (copy / "tools" / "redirects" / "repoint.csv").unlink(missing_ok=True)
     return copy
 
 

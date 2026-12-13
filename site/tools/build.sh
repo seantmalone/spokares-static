@@ -2,8 +2,8 @@
 # Builds and checks the site: the one command CI and people both run.
 #
 #   site/tools/build.sh                        preview build for http://localhost/spokares-static/
-#   site/tools/build.sh https://<account>.github.io/spokares-static/   (what CI runs)
-#   site/tools/build.sh https://spokares.org/ --live                   the real site, no noindex
+#   site/tools/build.sh https://spokares.org/ --live   the real site (what CI runs): no noindex,
+#                                                      with sitemap.xml and robots.txt
 #
 # Steps, stopping at the first that fails:
 #   1. check_data.py   facts.yaml and resources.yaml (one plain line per mistake)
@@ -50,7 +50,12 @@ echo "== 1. Checking the data files"
 python3 site/tools/check_data.py
 
 echo "== 2. Building with Hugo for $base_url"
-if ! hugo_out=$(HUGO_PARAMS_PREVIEW=$preview hugo --source site --cleanDestinationDir --panicOnWarning \
+# The live build also writes sitemap.xml and robots.txt (layouts/robots.txt);
+# a preview build writes neither.
+kinds="taxonomy term RSS sitemap section"
+robots=false
+if [ "$preview" = false ]; then kinds="taxonomy term RSS section"; robots=true; fi
+if ! hugo_out=$(HUGO_PARAMS_PREVIEW=$preview HUGO_DISABLEKINDS="$kinds" HUGO_ENABLEROBOTSTXT=$robots hugo --source site --cleanDestinationDir --panicOnWarning \
     --baseURL "$base_url" 2>&1); then
   # The first message from our own templates says what to fix; put it first.
   first=$(printf '%s\n' "$hugo_out" | grep -m 1 '^ERROR ' | grep -v 'error building site' || true)
@@ -63,10 +68,13 @@ fi
 printf '%s\n' "$hugo_out"
 
 echo "== 3. Checking the built site"
+# Every old address of the previous site must lead to a page section that exists.
+repoint=""
+if [ -f site/tools/redirects/repoint.csv ]; then repoint="--repoint site/tools/redirects/repoint.csv"; fi
 if [ -n "$base_path" ]; then
-  python3 site/tools/check_site.py site/public --base "$base_path" "$mode"
+  python3 site/tools/check_site.py site/public --base "$base_path" "$mode" $repoint
 else
-  python3 site/tools/check_site.py site/public "$mode"
+  python3 site/tools/check_site.py site/public "$mode" $repoint
 fi
 
 if [ "${BUILD_SKIP_SELF_TESTS:-}" = 1 ]; then
