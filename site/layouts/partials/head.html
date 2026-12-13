@@ -1,14 +1,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ if .IsHome }}{{ site.Title }} | Volunteer emergency radio for Spokane County{{ else if eq .Kind "404" }}Page not found · {{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+{{- $title := printf "%s · %s" .Title site.Title }}
+{{- if .IsHome }}{{ $title = printf "%s | Volunteer emergency radio for Spokane County" site.Title }}{{ end }}
+{{- with .Params.seo_title }}{{ $title = . }}{{ end }}
+{{- if eq .Kind "404" }}{{ $title = printf "Page not found · %s" site.Title }}{{ end }}
+<title>{{ $title }}</title>
 <meta name="description" content="{{ if eq .Kind "404" }}That page is not on this site. Links to the main pages.{{ else }}{{ .Description }}{{ end }}">
 {{- $preview := site.Params.preview }}
 {{- if eq (printf "%v" $preview) "false" }}{{ $preview = false }}{{ end }}
 {{- if $preview }}
 <meta name="robots" content="noindex">
+{{- else if ne .Kind "404" }}
+{{- /* The live site only: its address, how a shared link looks, and (Home)
+       who runs the site, for search engines. */}}
+<link rel="canonical" href="{{ .Permalink }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ .Description }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:image" content="{{ "img/share.jpg" | absURL }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sunset over Spokane County with the ARES-ACS seal">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+{{- if .IsHome }}
+{{- $email := partial "fact.html" "contact.email" }}
+{{- $org := dict "@type" "NGO" "@id" (print site.BaseURL "#org") "name" site.Title "alternateName" (slice "Spokane County Amateur Radio Emergency Service" "Spokane ARES") "url" site.BaseURL "logo" ("img/seal-ares-acs-138.png" | absURL) "email" $email "description" .Description "areaServed" (dict "@type" "AdministrativeArea" "name" "Spokane County, Washington") "knowsAbout" (slice "Amateur radio" "Emergency communications" "SKYWARN weather spotting" "Winlink") }}
+{{- $web := dict "@type" "WebSite" "@id" (print site.BaseURL "#website") "name" site.Title "alternateName" "Spokane ARES" "url" site.BaseURL "publisher" (dict "@id" (print site.BaseURL "#org")) }}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (slice $org $web) | jsonify | safeJS }}</script>
+{{- end }}
 {{- end }}
 <link rel="preload" href="{{ partial "url.html" "/fonts/crimson-pro-roman.woff2" }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ partial "url.html" "/fonts/schibsted-grotesk-roman.woff2" }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ partial "url.html" "/css/site.css" }}">
 <link rel="icon" href="{{ partial "url.html" "/img/seal-ares-acs-138.png" }}" type="image/png">
+<link rel="apple-touch-icon" href="{{ partial "url.html" "/apple-touch-icon.png" }}">
 <script src="{{ partial "url.html" "/js/menu.js" }}" defer></script>

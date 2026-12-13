@@ -207,7 +207,9 @@ class Page(HTMLParser):
             self.styles += 1
         if tag in BANNED_TAGS:
             self.banned.append((f"<{tag}>", ""))
-        if tag == "script" and not a.get("src"):
+        # A JSON-LD block is data for search engines, not code; any other
+        # script must come from a file.
+        if tag == "script" and not a.get("src") and a.get("type", "").lower() != "application/ld+json":
             self.banned.append(("an inline <script> (without src)", ""))
         if tag in ("image", "use"):
             ref = a.get("href") or a.get("xlink:href") or ""
@@ -262,7 +264,8 @@ class Page(HTMLParser):
                 url = part.strip().split(" ")[0] if part.strip() else ""
                 if url:
                     self.loads.append(url)
-        if tag == "link" and a.get("href"):
+        # rel="canonical" names the page's own address; the browser never loads it.
+        if tag == "link" and a.get("href") and a.get("rel", "").lower() != "canonical":
             self.loads.append(a["href"])
         if tag in VOID:
             return

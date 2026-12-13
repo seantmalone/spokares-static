@@ -1,6 +1,7 @@
 ---
 title: "Resources"
-description: "Public sources for emergency communications training, forms, weather and licensing."
+seo_title: "Ham radio emergency resources · Spokane County ARES-ACS"
+description: "Public sources for ham radio licensing, emergency communications training, forms and field guides, weather, and Spokane County preparedness."
 main_class: "workspace"
 ---
 {{< section class="page-head" >}}

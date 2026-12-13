@@ -1,6 +1,7 @@
 ---
 title: "How it works"
-description: "How the weekly net runs, how the county activates volunteers, how a message moves, and how members train."
+seo_title: "How Spokane County ARES-ACS works: net, call-outs, Winlink"
+description: "How our weekly ham radio net runs, how Spokane County calls out volunteers, how a message moves by voice and radio email, and how members train."
 ---
 {{< how-opener >}}
 

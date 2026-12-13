@@ -1,6 +1,7 @@
 ---
 title: "Spokane County ARES-ACS"
-description: "Volunteer radio operators who carry messages for Spokane County when normal lines go down. Visitors are welcome on the weekly net."
+seo_title: "Spokane County ARES-ACS | Ham radio emergency volunteers"
+description: "Licensed ham (amateur) radio volunteers who carry messages for Spokane County when phones, power and internet fail. Visitors are welcome on our weekly net."
 ---
 {{< home-hero >}}
 

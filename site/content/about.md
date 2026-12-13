@@ -1,10 +1,12 @@
 ---
 title: "About ARES & ACS"
-description: "What ARES and ACS are, who we serve, licensing, how to join, task books, leadership and history."
+seo_title: "About Spokane County ARES and ACS: licensing and joining"
+description: "What ARES and ACS are, who we serve, how to get a ham radio license and join, task books, leadership and the story of W7GBU in Spokane County."
 layout: "about"
 lede: "The details behind the team, for prospective members and partner agencies."
 # Shorter names for some chapters in the "On this page" list (key: heading id).
 toc_labels:
+  licensing: "Getting licensed"
   leadership: "Leadership"
   history: "History"
 ---
@@ -33,7 +35,7 @@ An agency that needs radio support asks Spokane County Emergency Management, whi
 {{< /chapter >}}
 
 {{< chapter >}}
-## Getting licensed {#licensing}
+## Getting a ham radio license {#licensing}
 
 The Technician exam works like a driver’s written test, except every question in the pool is published in advance.
 

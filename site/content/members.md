@@ -1,6 +1,6 @@
 ---
 title: "For members"
-description: "Net settings, the members’ group and exercise notes for Spokane County ARES-ACS members."
+description: "Net settings, the members’ group, and what to bring to exercises and public-service events, for Spokane County ARES-ACS members."
 main_class: "workspace"
 ---
 {{< section class="page-head" >}}

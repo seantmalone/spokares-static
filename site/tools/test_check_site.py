@@ -339,6 +339,22 @@ class BadMinor(Case):
         self.body('<p><a href="https://AG7QP.com/x">x</a></p>')
         self.assertFails("ag7qp.com")
 
+    def test_inline_script_refused(self):
+        self.body('<script>alert(1)</script><p>x</p>')
+        self.assertFails("inline <script>")
+
+    def test_canonical_link_is_not_a_load(self):
+        self.body('<link rel="canonical" href="https://spokares.org/"><p>x</p>')
+        self.assertPasses()
+
+    def test_outside_stylesheet_refused(self):
+        self.body('<link rel="stylesheet" href="https://cdn.example.com/x.css"><p>x</p>')
+        self.assertFails("third-party load")
+
+    def test_json_ld_block_allowed(self):
+        self.body('<script type="application/ld+json">{"@context":"https://schema.org","@type":"NGO"}</script><p>x</p>')
+        self.assertPasses()
+
     def test_javascript_href(self):
         self.body('<p><a href="javascript:alert(1)">x</a></p>')
         self.assertFails("javascript")

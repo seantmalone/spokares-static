@@ -136,7 +136,8 @@ as they are. These things trip people up in `site/content/`:
 |---|---|
 | Every page: menu | `site/layouts/partials/header.html` |
 | Every page: footer | `site/layouts/partials/footer.html` |
-| Every page: the description search results show | the `description:` line at the top of the page's file in `site/content/` |
+| Every page: the title and description search results show | the `seo_title:` and `description:` lines at the top of the page's file in `site/content/` (keep the title under about 60 characters and the description under about 155; a page without `seo_title:` shows its heading and the site name) |
+| Every page: the picture shown when a link is shared | `site/static/img/share.jpg` (1200 × 630) |
 | Home: photo, headline, buttons | `site/layouts/shortcodes/home-hero.html` |
 | Home: What we do | `site/layouts/shortcodes/home-what-we-do.html` |
 | Home: Come visit (from home, in person) | `site/layouts/partials/net-from-home.html`, `site/layouts/partials/meetings.html` (times and place from `facts.yaml`) |
